@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .venv/
 __pycache__/
 *.py[cod]
@@ -10,3 +11,19 @@ instance/
 uploads/
 *.log
 .DS_Store
+=======
+node_modules
+/.DS_Store
+/.cache
+/build
+/dist
+/public/build
+/.mf
+.env
+.shopify
+.react-router
+tsconfig.tsbuildinfo
+
+# Local Netlify folder
+.netlify
+>>>>>>> f0fe197977f15a4941b3487b2849735f107e86a9

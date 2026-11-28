@@ -1,0 +1,66 @@
+services:
+  - type: web
+    name: fileshare-web
+    runtime: docker
+    repo: https://github.com/praiseronnex01/Praise9040.git
+    branch: fileshare
+    plan: 0.5c-512mb
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: UPLOAD_FOLDER
+        value: /data/uploads
+      - key: TRUSTED_HOSTS
+        value: localhost,127.0.0.1
+      - key: RATELIMIT_STORAGE_URI
+        value: memory://
+      - key: MYSQL_HOST
+        fromService:
+          name: fileshare-mysql
+          type: pserv
+          property: host
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_USER
+        fromService:
+          name: fileshare-mysql
+          type: pserv
+          envVarKey: MYSQL_USER
+      - key: MYSQL_PASSWORD
+        fromService:
+          name: fileshare-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: MYSQL_DATABASE
+        fromService:
+          name: fileshare-mysql
+          type: pserv
+          envVarKey: MYSQL_DATABASE
+    disk:
+      name: fileshare-uploads
+      mountPath: /data/uploads
+      sizeGB: 10
+
+  - type: pserv
+    name: fileshare-mysql
+    runtime: image
+    image:
+      url: docker.io/library/mysql:8.0
+    plan: 0.5c-512mb
+    envVars:
+      - key: MYSQL_DATABASE
+        value: fileshare
+      - key: MYSQL_USER
+        value: fileshare
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: fileshare-mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
