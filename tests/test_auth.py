@@ -1,3 +1,4 @@
+import io
 import re
 
 from click.testing import CliRunner
@@ -5,7 +6,7 @@ from click.testing import CliRunner
 from app import create_app
 from app.config import TestingConfig
 from app.extensions import db
-from app.models import User
+from app.models import StoredFile, User
 from tests.conftest import login
 
 
@@ -138,5 +139,46 @@ def test_csrf_protection_rejects_missing_token(tmp_path):
             },
         )
         assert response.status_code == 400
+        db.session.remove()
+        db.drop_all()
+
+
+def test_upload_form_supports_csrf_protected_upload(tmp_path):
+    class CSRFConfig(TestingConfig):
+        WTF_CSRF_ENABLED = True
+
+    application = create_app(CSRFConfig)
+    application.config["UPLOAD_FOLDER"] = str(tmp_path / "csrf-uploads")
+    with application.app_context():
+        db.create_all()
+        user = User(full_name="CSRF Uploader", email="csrf-upload@example.com")
+        user.set_password("StrongPass123!")
+        db.session.add(user)
+        db.session.commit()
+        client = application.test_client()
+        login_page = client.get("/login")
+        token = re.search(rb'name="csrf_token"[^>]*value="([^"]+)"', login_page.data)
+        assert token
+        response = client.post(
+            "/login",
+            data={"csrf_token": token.group(1).decode(), "email": user.email, "password": "StrongPass123!"},
+            follow_redirects=True,
+        )
+        assert response.status_code == 200
+        upload_page = client.get("/upload")
+        upload_token = re.search(rb'name="csrf_token"[^>]*value="([^"]+)"', upload_page.data)
+        assert upload_token
+        response = client.post(
+            "/upload",
+            data={
+                "csrf_token": upload_token.group(1).decode(),
+                "files": [(io.BytesIO(b"CSRF protected upload"), "csrf-upload.txt")],
+            },
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+        assert response.status_code == 200
+        assert b"csrf-upload.txt" in response.data
+        assert StoredFile.query.filter_by(original_name="csrf-upload.txt").count() == 1
         db.session.remove()
         db.drop_all()

@@ -50,7 +50,7 @@
       <a href="{{ url_for('files.upload') }}">Upgrade space {{ icon('arrow-right') }}</a>
     </div>
     <div class="sidebar-user">{{ avatar(current_user.full_name) }}<div><strong>{{ current_user.full_name }}</strong><small>{{ 'Administrator' if current_user.is_admin else current_user.email }}</small></div>
-      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf_token() }}<button class="icon-button" type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button></form>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button></form>
     </div>
   </div>
 </aside>
@@ -70,7 +70,7 @@
 {% else %}
 <header class="public-header">
   <a href="{{ url_for('main.landing') }}" class="brand"><span class="brand-mark">{{ icon('upload') }}</span><span>File<span class="brand-accent">Share</span></span></a>
-  <nav class="public-nav" aria-label="Public navigation"><a href="{{ url_for('main.landing') }}#features">Features</a><a href="{{ url_for('main.landing') }}#how-it-works">How it works</a><a href="{{ url_for('auth.login') }}">Sign in</a></nav>
+  <nav class="public-nav" aria-label="Public navigation"><a href="{{ url_for('main.landing') }}#features">Features</a><a href="{{ url_for('main.landing') }}#how-it-works">How it works</a><a href="{{ url_for('main.landing') }}#about">About</a><a href="{{ url_for('auth.login') }}">Sign in</a></nav>
   <a class="btn btn-primary btn-small" href="{{ url_for('auth.register') }}">Get started {{ icon('arrow-right') }}</a>
 </header>
 <main class="public-main">{% block public_content %}{% endblock %}</main>
