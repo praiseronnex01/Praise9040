@@ -25,4 +25,5 @@ PY
 fi
 
 python -m flask --app app init-db
+python -m flask --app app ensure-admin
 exec "$@"

@@ -1,5 +1,7 @@
 import re
 
+from click.testing import CliRunner
+
 from app import create_app
 from app.config import TestingConfig
 from app.extensions import db
@@ -45,6 +47,18 @@ def test_duplicate_registration_is_rejected(client, app):
     )
     assert response.status_code == 200
     assert b"already exists" in response.data
+
+
+def test_ensure_admin_is_idempotent(app, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAIL", "Bootstrap@Example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "BootstrapPass123!")
+    runner = CliRunner()
+    with app.app_context():
+        assert runner.invoke(app.cli.commands["ensure-admin"]).exit_code == 0
+        assert runner.invoke(app.cli.commands["ensure-admin"]).exit_code == 0
+        user = User.query.filter_by(email="bootstrap@example.com").one()
+        assert user.role == "admin"
+        assert user.check_password("BootstrapPass123!")
 
 
 def test_login_rejects_wrong_password_and_accepts_valid_password(client, owner):

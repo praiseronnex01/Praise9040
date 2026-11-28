@@ -148,4 +148,27 @@ def create_app(config_object=None):
         db.session.commit()
         click.echo(f"Administrator account created for {email}.")
 
+    @app.cli.command("ensure-admin")
+    def ensure_admin():
+        import os
+
+        email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+        password = os.environ.get("ADMIN_PASSWORD", "")
+        full_name = os.environ.get("ADMIN_FULL_NAME", "Administrator").strip() or "Administrator"
+        if not email and not password:
+            return
+        if not email or not password:
+            raise click.ClickException("Set both ADMIN_EMAIL and ADMIN_PASSWORD.")
+        if len(password) < 8:
+            raise click.ClickException("The password must contain at least 8 characters.")
+        user = User.query.filter_by(email=email).first()
+        if user is None:
+            user = User(full_name=full_name, email=email, role="admin", storage_quota_bytes=app.config["DEFAULT_STORAGE_QUOTA"])
+            user.set_password(password)
+            db.session.add(user)
+        else:
+            user.role = "admin"
+        db.session.commit()
+        click.echo(f"Administrator account ready for {email}.")
+
     return app

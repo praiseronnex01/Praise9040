@@ -119,6 +119,8 @@ python -m flask --app app create-admin
 
 The command prompts for an email address, display name, and password. Registration through the website always creates a normal user account.
 
+For managed Docker deployments, temporarily set `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The entrypoint runs the idempotent `ensure-admin` command at startup; remove both variables after the administrator account is created.
+
 ## Configuration
 
 Configuration is read from environment variables or `.env`. Important values include:
