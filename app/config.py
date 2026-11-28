@@ -49,7 +49,11 @@ class Config:
     MAIL_SUPPRESS_SEND = os.environ.get("MAIL_SUPPRESS_SEND", "false").lower() == "true"
 
     PASSWORD_RESET_MINUTES = 30
-    TRUSTED_HOSTS = [host.strip() for host in os.environ.get("TRUSTED_HOSTS", "").split(",") if host.strip()]
+    trusted_hosts = [host.strip() for host in os.environ.get("TRUSTED_HOSTS", "").split(",") if host.strip()]
+    for provider_host in (os.environ.get("RENDER_EXTERNAL_HOSTNAME"), os.environ.get("RAILWAY_PUBLIC_DOMAIN")):
+        if provider_host:
+            trusted_hosts.append(provider_host)
+    TRUSTED_HOSTS = list(dict.fromkeys(trusted_hosts))
 
 
 class TestingConfig(Config):
