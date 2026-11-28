@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set active_page = "settings" %}
+{% block title %}Settings{% endblock %}
+{% block topbar_title %}Settings{% endblock %}
+{% block content %}
+{% from "components.html" import icon %}
+<div class="page-heading"><div><span class="eyebrow">Make it yours</span><h1>Settings</h1><p>Choose how FileShare looks and keeps you informed.</p></div></div>
+<div class="grid grid-2">
+  <section class="card"><div class="card-header"><div><h2>Preferences</h2><p>Appearance and notification options.</p></div>{{ icon("settings") }}</div><form class="card-pad" method="post">{{ form.hidden_tag() }}<div class="form-group">{{ form.theme.label }}{{ form.theme(class="form-control") }}<small class="form-hint">System setting follows your device's light or dark appearance.</small></div><label class="checkbox-label">{{ form.email_notifications() }} {{ form.email_notifications.label.text }}</label><div class="preflight mt-3">{{ icon("info") }}<p>In-app notifications are always shown. Email delivery for shared-file alerts can be enabled by the administrator.</p></div>{{ form.submit(class="btn btn-primary mt-3") }}</form></section>
+  <section class="card card-pad"><h2>Storage overview</h2><p class="muted">Your files and available space.</p>{% set used = current_user.used_storage() %}{% set percent = (used / current_user.storage_quota_bytes * 100)|round(1) %}<div class="storage-donut" style="--storage:{{ percent }}%"><div class="storage-donut-content"><strong>{{ percent }}%</strong><span>used</span></div></div><div class="storage-details"><div class="storage-detail"><span>{{ icon("file") }} Files stored</span><strong>{{ used|filesize }}</strong></div><div class="storage-detail"><span>{{ icon("hard-drive") }} Available</span><strong class="text-success">{{ current_user.remaining_storage()|filesize }}</strong></div></div><a class="btn btn-secondary full-width mt-3" href="{{ url_for('files.my_files') }}">Manage storage</a></section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "components.html" import icon %}
+{% block title %}{{ file.original_name }} preview{% endblock %}
+{% block content %}<div class="page-heading"><div><a class="card-link mb-2" href="{{ request.referrer or url_for('files.my_files') }}">{{ icon("chevron-left") }} Back</a><h1>{{ file.original_name }}</h1><p>Text preview · showing up to 1 MB</p></div>{% if download_url %}<a class="btn btn-primary" href="{{ download_url }}">{{ icon("download") }} Download</a>{% endif %}</div><section class="card"><pre class="text-preview">{{ content }}</pre></section>{% endblock %}
+{% block public_content %}
+<section class="auth-section" style="grid-template-columns:1fr;max-width:900px"><div class="card"><div class="card-header"><div><h2>{{ file.original_name }}</h2><p>Text preview · showing up to 1 MB</p></div><div class="form-actions" style="margin:0">{% if download_url %}<a class="btn btn-primary" href="{{ download_url }}">{{ icon("download") }} Download</a>{% endif %}<a class="btn btn-secondary" href="{{ request.referrer or url_for('main.landing') }}">Back</a></div></div><pre class="text-preview">{{ content }}</pre></div></section>
+{% endblock %}

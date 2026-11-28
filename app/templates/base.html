@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#635bff">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}FileShare{% endblock %} · FileShare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{{ 'authenticated' if current_user.is_authenticated else 'public' }}">
+{% from "components.html" import icon, avatar, flash_messages %}
+{{ flash_messages() }}
+{% if current_user.is_authenticated %}
+<div class="sidebar-overlay" data-close-sidebar></div>
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('main.dashboard') }}" class="brand"><span class="brand-mark">{{ icon('upload') }}</span><span>File<span class="brand-accent">Share</span></span></a>
+  <div class="sidebar-scroll">
+    <p class="nav-label">Workspace</p>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if active_page == 'dashboard' }}">{{ icon('dashboard') }}<span>Dashboard</span></a>
+      <a href="{{ url_for('files.upload') }}" class="{{ 'active' if active_page == 'upload' }}">{{ icon('upload') }}<span>Upload files</span></a>
+      <a href="{{ url_for('files.my_files') }}" class="{{ 'active' if active_page == 'files' or active_page == 'file_detail' }}">{{ icon('folder') }}<span>My files</span></a>
+      <a href="{{ url_for('sharing.shared_files') }}" class="{{ 'active' if active_page == 'shared' }}">{{ icon('share') }}<span>Shared files</span></a>
+      <a href="{{ url_for('files.download_history') }}" class="{{ 'active' if active_page == 'history' }}">{{ icon('clock') }}<span>Download history</span></a>
+    </nav>
+    {% if current_user.is_admin %}
+    <p class="nav-label">Administration</p>
+    <nav class="sidebar-nav" aria-label="Administration">
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if active_page == 'admin_dashboard' }}">{{ icon('shield') }}<span>Admin dashboard</span></a>
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if active_page == 'admin_users' }}">{{ icon('users') }}<span>User accounts</span></a>
+      <a href="{{ url_for('admin.files') }}" class="{{ 'active' if active_page == 'admin_files' }}">{{ icon('file') }}<span>All files</span></a>
+      <a href="{{ url_for('admin.activity') }}" class="{{ 'active' if active_page == 'admin_activity' }}">{{ icon('activity') }}<span>Activity monitor</span></a>
+      <a href="{{ url_for('admin.reports') }}" class="{{ 'active' if active_page == 'admin_reports' }}">{{ icon('report') }}<span>Reports</span></a>
+    </nav>
+    {% endif %}
+    <p class="nav-label">Account</p>
+    <nav class="sidebar-nav" aria-label="Account navigation">
+      <a href="{{ url_for('auth.notifications') }}" class="{{ 'active' if active_page == 'notifications' }}">{{ icon('bell') }}<span>Notifications</span>{% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}</a>
+      <a href="{{ url_for('auth.profile') }}" class="{{ 'active' if active_page == 'profile' }}">{{ icon('user') }}<span>Profile</span></a>
+      <a href="{{ url_for('auth.settings') }}" class="{{ 'active' if active_page == 'settings' }}">{{ icon('settings') }}<span>Settings</span></a>
+    </nav>
+  </div>
+  <div class="sidebar-bottom">
+    {% set used = current_user.used_storage() %}{% set percent = ((used / current_user.storage_quota_bytes) * 100)|round(1) if current_user.storage_quota_bytes else 0 %}
+    <div class="storage-mini">
+      <div><span>{{ icon('hard-drive') }} Storage</span><strong>{{ percent }}%</strong></div>
+      <div class="progress-track"><span style="width: {{ [percent, 100]|min }}%"></span></div>
+      <small>{{ used|filesize }} of {{ current_user.storage_quota_bytes|filesize }} used</small>
+      <a href="{{ url_for('files.upload') }}">Upgrade space {{ icon('arrow-right') }}</a>
+    </div>
+    <div class="sidebar-user">{{ avatar(current_user.full_name) }}<div><strong>{{ current_user.full_name }}</strong><small>{{ 'Administrator' if current_user.is_admin else current_user.email }}</small></div>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf_token() }}<button class="icon-button" type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button></form>
+    </div>
+  </div>
+</aside>
+<div class="app-frame">
+  <header class="topbar">
+    <div class="topbar-left"><button class="icon-button mobile-menu" type="button" data-open-sidebar aria-label="Open navigation">{{ icon('menu') }}</button><span class="topbar-title">{% block topbar_title %}Workspace{% endblock %}</span></div>
+    <div class="topbar-actions">
+      <button class="icon-button" type="button" data-theme-toggle title="Change theme" aria-label="Change color theme">{{ icon('moon', 'theme-icon') }}</button>
+      <a class="icon-button notification-button" href="{{ url_for('auth.notifications') }}" title="Notifications" aria-label="Notifications">{{ icon('bell') }}{% if unread_notifications %}<span>{{ unread_notifications }}</span>{% endif %}</a>
+      <span class="topbar-divider"></span>
+      <a class="topbar-profile" href="{{ url_for('auth.profile') }}">{{ avatar(current_user.full_name, "small") }}<span>{{ current_user.full_name.split()[0] }}</span></a>
+    </div>
+  </header>
+  <main class="main-content">{% block content %}{% endblock %}</main>
+  <footer class="app-footer"><span>© {{ current_year }} FileShare</span><span>{{ icon('shield') }} Secure by design</span></footer>
+</div>
+{% else %}
+<header class="public-header">
+  <a href="{{ url_for('main.landing') }}" class="brand"><span class="brand-mark">{{ icon('upload') }}</span><span>File<span class="brand-accent">Share</span></span></a>
+  <nav class="public-nav" aria-label="Public navigation"><a href="{{ url_for('main.landing') }}#features">Features</a><a href="{{ url_for('main.landing') }}#how-it-works">How it works</a><a href="{{ url_for('auth.login') }}">Sign in</a></nav>
+  <a class="btn btn-primary btn-small" href="{{ url_for('auth.register') }}">Get started {{ icon('arrow-right') }}</a>
+</header>
+<main class="public-main">{% block public_content %}{% endblock %}</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

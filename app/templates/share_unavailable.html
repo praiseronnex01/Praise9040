@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Link unavailable{% endblock %}
+{% block public_content %}
+<section class="error-page"><div><div class="error-code">410</div><span class="eyebrow" style="justify-content:center">{{ icon("clock") }} Sharing access ended</span><h1>This link is no longer available.</h1><p>The owner revoked this sharing link or its expiration date has passed. Contact the file owner if you still need access.</p><a class="btn btn-primary" href="{{ url_for('main.landing') }}">Go to FileShare</a></div></section>
+{% endblock %}

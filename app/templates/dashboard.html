@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+{% from "components.html" import icon, file_badge, empty_state %}
+<div class="page-heading"><div><span class="eyebrow">Workspace overview</span><h1>Good to see you, {{ current_user.full_name.split()[0] }}.</h1><p>Here is what is happening with your files today.</p></div><div class="page-heading-actions"><a class="btn btn-primary" href="{{ url_for('files.upload') }}">{{ icon("plus") }} Upload files</a></div></div>
+<div class="grid grid-4 mb-2">
+  <article class="card stat-card"><div class="stat-top"><span class="stat-icon">{{ icon("file") }}</span><span class="badge badge-neutral">All time</span></div><div class="stat-value">{{ total_files }}</div><div class="stat-label">Total uploaded files</div><div class="stat-foot">{{ icon("hard-drive") }} {{ used_storage|filesize }} stored</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-icon purple">{{ icon("download") }}</span><span class="badge badge-info">History</span></div><div class="stat-value">{{ total_downloads }}</div><div class="stat-label">Files downloaded</div><a class="stat-foot card-link" href="{{ url_for('files.download_history') }}">View history {{ icon("arrow-right") }}</a></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-icon green">{{ icon("share") }}</span><span class="badge badge-success">Active</span></div><div class="stat-value">{{ shared_by_me }}</div><div class="stat-label">Files shared with others</div><div class="stat-foot">{{ icon("share") }} {{ shared_with_me }} shared with you</div></article>
+  <article class="card stat-card"><div class="stat-top"><span class="stat-icon orange">{{ icon("hard-drive") }}</span><span class="badge {{ 'badge-warning' if storage_percent >= 85 else 'badge-neutral' }}">{{ storage_percent }}%</span></div><div class="stat-value">{{ (quota - used_storage)|filesize }}</div><div class="stat-label">Available storage</div><div class="stat-foot">{{ used_storage|filesize }} of {{ quota|filesize }} used</div></article>
+</div>
+<div class="grid grid-main mb-2">
+  <section class="card"><div class="card-header"><div><h2>File activity</h2><p>Uploads and downloads over the last 7 days</p></div><div class="chart-legend"><span><i class="legend-dot"></i>Uploads</span><span><i class="legend-dot purple"></i>Downloads</span></div></div>
+    <div class="activity-chart" role="img" aria-label="Seven day upload and download activity chart">
+      {% for label in chart_labels %}<div class="bar-group" title="{{ label }}: {{ upload_days[loop.index0] }} uploads, {{ download_days[loop.index0] }} downloads"><div class="bar-column"><span class="bar bar-upload" style="height: {{ [3, (upload_days[loop.index0] / chart_max * 100)|round]|max }}%" aria-label="{{ upload_days[loop.index0] }} uploads"></span><span class="bar bar-download" style="height: {{ [3, (download_days[loop.index0] / chart_max * 100)|round]|max }}%" aria-label="{{ download_days[loop.index0] }} downloads"></span></div><span class="bar-label">{{ label }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="card card-pad"><div class="card-header" style="padding:0 0 15px;border:0"><div><h2>Storage</h2><p>Your personal storage quota</p></div><a class="icon-button" href="{{ url_for('files.my_files') }}" title="Manage files">{{ icon("folder") }}</a></div>
+    <div class="storage-donut" style="--storage:{{ storage_percent }}%"><div class="storage-donut-content"><strong>{{ storage_percent }}%</strong><span>used</span></div></div>
+    <div class="storage-details"><div class="storage-detail"><span>{{ icon("file") }} Your files</span><strong>{{ used_storage|filesize }}</strong></div><div class="storage-detail"><span>{{ icon("hard-drive") }} Total quota</span><strong>{{ quota|filesize }}</strong></div><div class="storage-detail"><span>{{ icon("plus") }} Available</span><strong class="text-success">{{ (quota - used_storage)|filesize }}</strong></div></div>
+    <a class="btn btn-soft full-width mt-3" href="{{ url_for('files.upload') }}">{{ icon("upload") }} Add more files</a>
+  </section>
+</div>
+<div class="grid grid-main">
+  <section class="card"><div class="card-header"><div><h2>Recent files</h2><p>Your latest uploads</p></div><a class="card-link" href="{{ url_for('files.my_files') }}">View all {{ icon("arrow-right") }}</a></div>
+    {% if recent_files %}<div class="table-wrap"><table><thead><tr><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>{% for file in recent_files %}<tr><td><a class="file-cell" href="{{ url_for('files.file_detail', file_id=file.id) }}">{{ file_badge(file) }}<div><strong>{{ file.original_name }}</strong><small>{{ file.extension|upper }} · {{ file.folder.name if file.folder else 'All files' }}</small></div></a></td><td class="muted">{{ file.size_bytes|filesize }}</td><td class="muted">{{ file.created_at|date }}</td><td><div class="row-actions"><a class="icon-button" href="{{ url_for('files.preview_file', file_id=file.id) }}" title="Preview">{{ icon("eye") }}</a><a class="icon-button" href="{{ url_for('files.download_file', file_id=file.id) }}" title="Download">{{ icon("download") }}</a></div></td></tr>{% endfor %}</tbody></table></div>{% else %}{{ empty_state("No files yet", "Upload your first file to start building your workspace.", "upload") }}{% endif %}
+  </section>
+  <section class="card"><div class="card-header"><div><h2>Recent activity</h2><p>Your latest actions</p></div><a class="icon-button" href="{{ url_for('auth.notifications') }}" title="Notifications">{{ icon("bell") }}</a></div><div class="activity-list">{% for activity in recent_activities %}<div class="activity-item"><span class="activity-dot">{{ icon("activity") }}</span><div><strong>{{ activity.action|replace('_', ' ')|title }}</strong><p>{{ activity.detail }}</p></div><time>{{ activity.created_at|datetime }}</time></div>{% else %}{{ empty_state("No activity yet", "Your account activity will appear here.", "activity") }}{% endfor %}</div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, field_errors %}
+{% block title %}Create account{% endblock %}
+{% block public_content %}
+<section class="auth-section">
+  <div class="auth-copy"><span class="eyebrow">{{ icon("sparkles") }} Start sharing in minutes</span><h1>A better way to<br>manage your files.</h1><p>Join FileShare for secure uploads, effortless organization, and complete control over every share.</p><div class="auth-points"><div class="auth-point">{{ icon("check") }} 1 GB of storage to get started</div><div class="auth-point">{{ icon("check") }} Secure, password-protected sharing</div><div class="auth-point">{{ icon("check") }} Works on desktop, tablet, and mobile</div></div></div>
+  <div class="auth-card"><h2>Create your account</h2><p>Your secure workspace is one step away.</p>
+    <form method="post" novalidate>{{ form.hidden_tag() }}
+      <div class="form-group">{{ form.full_name.label }}{{ form.full_name(class="form-control", placeholder="Your full name", autocomplete="name") }}{{ field_errors(form.full_name) }}</div>
+      <div class="form-group">{{ form.email.label }}{{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}{{ field_errors(form.email) }}</div>
+      <div class="form-group">{{ form.password.label }}{{ form.password(class="form-control", placeholder="At least 8 characters", autocomplete="new-password") }}{{ field_errors(form.password) }}</div>
+      <div class="form-group">{{ form.confirm_password.label }}{{ form.confirm_password(class="form-control", placeholder="Repeat your password", autocomplete="new-password") }}{{ field_errors(form.confirm_password) }}</div>
+      {{ form.submit(class="btn btn-primary full-width") }}
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p><div class="auth-security">{{ icon("shield") }} Your information stays private and protected</div>
+  </div>
+</section>
+{% endblock %}

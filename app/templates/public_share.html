@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Shared file{% endblock %}
+{% block public_content %}
+{% from "components.html" import icon, file_badge, avatar %}
+<section class="auth-section" style="grid-template-columns:1fr;max-width:700px;min-height:calc(100vh - 120px)">
+  <div class="card card-pad">
+    <div class="page-heading"><div class="file-cell">{{ file_badge(share.file) }}<div><span class="eyebrow">Shared securely with you</span><h1 style="font-size:1.7rem;margin:0">{{ share.file.original_name }}</h1><p class="muted mb-0">{{ share.file.size_bytes|filesize }} · {{ share.file.extension|upper }}</p></div></div><span class="badge badge-success">{{ icon("shield", "small") }} Protected</span></div>
+    <div class="grid grid-2"><div class="card card-pad" style="box-shadow:none"><h3>File owner</h3><div class="file-cell mt-2">{{ avatar(share.owner.full_name) }}<div><strong>{{ share.owner.full_name }}</strong><small>{{ share.owner.email }}</small></div></div></div><div class="card card-pad" style="box-shadow:none"><h3>Access details</h3><dl class="detail-list mt-2"><div><dt>Permission</dt><dd>{{ share.permission|title }}</dd></div><div><dt>Expires</dt><dd>{{ share.expires_at|datetime if share.expires_at else 'Never' }}</dd></div><div><dt>Password</dt><dd>{{ 'Required' if share.is_protected else 'Not required' }}</dd></div></dl></div></div>
+    <div class="form-actions mt-3"><a class="btn btn-secondary" href="{{ url_for('sharing.public_preview', token=share.token) }}">{{ icon("eye") }} Preview file</a>{% if share.permission == 'download' %}<a class="btn btn-primary" href="{{ url_for('sharing.public_download', token=share.token) }}">{{ icon("download") }} Download file</a>{% else %}<span class="badge badge-info">{{ icon("lock", "small") }} View-only access</span>{% endif %}</div>
+    <p class="muted mt-3 mb-0" style="font-size:10px;text-align:center">Only access this file if you trust the person who shared it.</p>
+  </div>
+</section>
+{% endblock %}

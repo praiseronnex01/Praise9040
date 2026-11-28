@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, empty_state %}
+{% block title %}Preview unavailable{% endblock %}
+{% block content %}<div class="page-heading"><div><h1>{{ file.original_name }}</h1><p>An inline preview is not available for this file type.</p></div></div><section class="card">{{ empty_state("Preview not supported", "Download the file to open it in an application that supports this format.", "file") }}</section>{% endblock %}
+{% block public_content %}<section class="error-page"><div><div class="stat-icon" style="margin:0 auto 20px;width:60px;height:60px">{{ icon("file") }}</div><h1>Preview not supported</h1><p>{{ file.original_name }} can be downloaded and opened in a compatible application.</p><a class="btn btn-secondary" href="{{ request.referrer or url_for('main.landing') }}">Go back</a></div></section>{% endblock %}

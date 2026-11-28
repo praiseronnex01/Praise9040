@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, field_errors %}
+{% block title %}Sign in{% endblock %}
+{% block public_content %}
+<section class="auth-section">
+  <div class="auth-copy"><span class="eyebrow">{{ icon("shield") }} Your secure workspace</span><h1>Welcome back.<br>Your files missed you.</h1><p>Sign in to upload, organize, and share your files from one beautifully simple dashboard.</p><div class="auth-points"><div class="auth-point">{{ icon("check") }} Access files shared with you</div><div class="auth-point">{{ icon("check") }} Manage permissions and expiring links</div><div class="auth-point">{{ icon("check") }} Review your complete download history</div></div></div>
+  <div class="auth-card"><h2>Sign in to FileShare</h2><p>Enter your account details to continue.</p>
+    <form method="post" novalidate>{{ form.hidden_tag() }}
+      <div class="form-group">{{ form.email.label }}{{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}{{ field_errors(form.email) }}</div>
+      <div class="form-group">{{ form.password.label }}{{ form.password(class="form-control", placeholder="Enter your password", autocomplete="current-password") }}{{ field_errors(form.password) }}</div>
+      <div class="inline-form"><label class="checkbox-label">{{ form.remember() }} Remember me</label><a class="card-link" style="margin-left:auto" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></div>
+      {{ form.submit(class="btn btn-primary mt-3 full-width") }}
+    </form>
+    <p class="auth-switch">New to FileShare? <a href="{{ url_for('auth.register') }}">Create an account</a></p><div class="auth-security">{{ icon("lock") }} Your password is securely encrypted</div>
+  </div>
+</section>
+{% endblock %}

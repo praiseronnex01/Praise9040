@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set active_page = "admin_activity" %}
+{% block title %}Activity monitor{% endblock %}
+{% block topbar_title %}Activity monitor{% endblock %}
+{% block content %}
+{% from "components.html" import icon, pagination_widget, empty_state %}
+<div class="page-heading"><div><span class="eyebrow">Audit trail</span><h1>System activity</h1><p>Monitor authentication, file management, downloads, and sharing events.</p></div></div>
+<form class="card toolbar" method="get"><div class="form-group search-group"><label for="q">Search activity</label><input class="form-control" id="q" type="search" name="q" value="{{ search }}" placeholder="Action or details…"></div><button class="btn btn-primary" type="submit">{{ icon("search") }} Search</button><a class="btn btn-secondary" href="{{ url_for('admin.activity') }}">Clear</a></form>
+<section class="card">{% if activities %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>User</th><th>Action</th><th>Details</th><th>IP address</th></tr></thead><tbody>{% for activity in activities %}<tr><td class="muted nowrap">{{ activity.created_at|datetime }}</td><td>{{ activity.user.full_name if activity.user else 'Anonymous / System' }}{% if activity.user %}<small class="muted" style="display:block">{{ activity.user.email }}</small>{% endif %}</td><td><span class="badge badge-info">{{ activity.action|replace('_', ' ')|title }}</span></td><td>{{ activity.detail }}</td><td class="muted">{{ activity.ip_address or '—' }}</td></tr>{% endfor %}</tbody></table></div>{{ pagination_widget(pagination, 'admin.activity') }}{% else %}{{ empty_state("No activity found", "System activity will appear here as users interact with FileShare.", "activity") }}{% endif %}</section>
+{% endblock %}

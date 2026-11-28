@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set active_page = "history" %}
+{% block title %}Download history{% endblock %}
+{% block topbar_title %}Download history{% endblock %}
+{% block content %}
+{% from "components.html" import icon, file_badge, pagination_widget, empty_state %}
+<div class="page-heading"><div><span class="eyebrow">Account activity</span><h1>Download history</h1><p>A record of every file you have downloaded.</p></div><a class="btn btn-secondary" href="{{ url_for('files.my_files') }}">{{ icon("folder") }} My files</a></div>
+<section class="card">{% if downloads %}<div class="table-wrap"><table><thead><tr><th>File</th><th>Size</th><th>Source</th><th>Downloaded</th><th></th></tr></thead><tbody>{% for download in downloads %}<tr><td><div class="file-cell"><span class="file-badge document">{{ icon("download") }}</span><div><strong>{{ download.file_name }}</strong><small>{% if download.file %}Still available{% else %}File no longer available{% endif %}</small></div></div></td><td class="muted">{{ download.file_size|filesize }}</td><td><span class="badge {{ 'badge-info' if download.source == 'link' else 'badge-neutral' }}">{{ download.source|title }}</span></td><td class="muted">{{ download.downloaded_at|datetime }}</td><td>{% if download.file %}<a class="icon-button" href="{{ url_for('files.download_file', file_id=download.file_id) }}" title="Download again">{{ icon("download") }}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{{ pagination_widget(pagination, 'files.download_history') }}{% else %}{{ empty_state("No downloads yet", "Files you download will appear here with their source and date.", "download") }}{% endif %}</section>
+{% endblock %}

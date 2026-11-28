@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, avatar, field_errors %}
+{% set active_page = "profile" %}
+{% block title %}Profile{% endblock %}
+{% block topbar_title %}Profile{% endblock %}
+{% block content %}
+{% from "components.html" import icon, avatar %}
+<div class="page-heading"><div><span class="eyebrow">Your account</span><h1>Profile</h1><p>Manage your personal information and account security.</p></div></div>
+<div class="profile-header card">{{ avatar(current_user.full_name, "large") }}<div><h2>{{ current_user.full_name }}</h2><p>{{ current_user.email }} · {{ 'Administrator' if current_user.is_admin else 'FileShare member' }}</p><span class="badge badge-success mt-1">{{ icon("check", "small") }} Active account</span></div></div>
+<div class="grid grid-2">
+  <section class="card"><div class="card-header"><div><h2>Personal information</h2><p>Keep your account details up to date.</p></div>{{ icon("user") }}</div><form class="card-pad" method="post" novalidate>{{ form.hidden_tag() }}<div class="form-group">{{ form.full_name.label }}{{ form.full_name(class="form-control", autocomplete="name") }}{{ field_errors(form.full_name) }}</div><div class="form-group">{{ form.email.label }}{{ form.email(class="form-control", autocomplete="email") }}{{ field_errors(form.email) }}</div><div class="form-group">{{ form.current_password.label }}{{ form.current_password(class="form-control", placeholder="Required only when changing email", autocomplete="current-password") }}{{ field_errors(form.current_password) }}</div>{{ form.submit(class="btn btn-primary") }}</form></section>
+  <div class="grid" style="align-content:start">
+    <section class="card"><div class="card-header"><div><h2>Change password</h2><p>Use a strong, unique password.</p></div>{{ icon("lock") }}</div><form class="card-pad" method="post" action="{{ url_for('auth.change_password') }}" novalidate>{{ password_form.hidden_tag() }}<div class="form-group">{{ password_form.current_password.label }}{{ password_form.current_password(class="form-control", autocomplete="current-password") }}{{ field_errors(password_form.current_password) }}</div><div class="form-group">{{ password_form.new_password.label }}{{ password_form.new_password(class="form-control", autocomplete="new-password") }}{{ field_errors(password_form.new_password) }}</div><div class="form-group">{{ password_form.confirm_password.label }}{{ password_form.confirm_password(class="form-control", autocomplete="new-password") }}{{ field_errors(password_form.confirm_password) }}</div>{{ password_form.submit(class="btn btn-primary") }}</form></section>
+    <section class="card card-pad"><h3>{{ icon("shield") }} Account details</h3><dl class="detail-list mt-3"><div><dt>Member since</dt><dd>{{ current_user.created_at|date }}</dd></div><div><dt>Account role</dt><dd>{{ 'Administrator' if current_user.is_admin else 'Standard user' }}</dd></div><div><dt>Storage quota</dt><dd>{{ current_user.storage_quota_bytes|filesize }}</dd></div><div><dt>Security status</dt><dd class="text-success">Protected</dd></div></dl></section>
+  </div>
+</div>
+{% endblock %}

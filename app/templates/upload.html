@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set active_page = "upload" %}
+{% block title %}Upload files{% endblock %}
+{% block topbar_title %}Upload files{% endblock %}
+{% block content %}
+{% from "components.html" import icon %}
+<div class="page-heading"><div><span class="eyebrow">Add to your workspace</span><h1>Upload files</h1><p>Add documents, images, videos, audio, and ZIP archives securely.</p></div><a class="btn btn-secondary" href="{{ url_for('files.my_files') }}">{{ icon("folder") }} My files</a></div>
+<div class="grid grid-detail">
+  <section class="card card-pad">
+    <form id="upload-form" action="{{ url_for('files.upload') }}" method="post" enctype="multipart/form-data" data-max-files="{{ max_files }}" data-max-file-mb="{{ max_file_mb }}">{{ csrf_token() }}
+      <div class="dropzone" id="dropzone"><input id="file-input" type="file" name="files" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.json,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.mov,.mp3,.wav,.zip"><div class="dropzone-icon">{{ icon("upload") }}</div><h2 class="dropzone-title">Drag and drop your files here</h2><p>or choose files from your device</p><button class="btn btn-primary" type="button" data-choose-files>{{ icon("plus") }} Choose files</button><small class="muted">Up to {{ max_files }} files · {{ max_file_mb }} MB per file</small></div>
+      <div class="upload-list" id="upload-list"></div>
+      <div class="form-row mt-3"><div class="form-group"><label for="folder_id">Upload to folder</label><select class="form-control" id="folder_id" name="folder_id"><option value="">All files</option>{% for folder in folders %}<option value="{{ folder.id }}">{{ folder.name }}</option>{% endfor %}</select></div><div class="form-group"><label>&nbsp;</label><button class="btn btn-primary full-width" id="upload-submit" type="submit" disabled>{{ icon("upload") }} Upload files</button></div></div>
+      <div class="upload-progress progress-track hidden" id="upload-progress"><span></span></div><p class="upload-result muted" id="upload-status" aria-live="polite"></p>
+    </form>
+  </section>
+  <aside class="grid" style="align-content:start">
+    <section class="card card-pad"><h3>{{ icon("shield") }} Safe uploads</h3><p class="muted" style="font-size:12px">Files are validated by extension, MIME type, and content signature before they are stored outside the public web directory.</p><div class="preflight mt-2">{{ icon("info") }}<p>Only authorized, signed-in users can upload or access files.</p></div></section>
+    <section class="card card-pad"><h3>Supported formats</h3><div class="folder-chips mt-2"><span class="folder-chip">PDF</span><span class="folder-chip">DOC / DOCX</span><span class="folder-chip">XLS / XLSX</span><span class="folder-chip">PPT / PPTX</span><span class="folder-chip">TXT / CSV / JSON</span><span class="folder-chip">PNG / JPG / GIF / WEBP</span><span class="folder-chip">MP4 / WEBM / MOV</span><span class="folder-chip">MP3 / WAV</span><span class="folder-chip">ZIP</span></div></section>
+    <section class="card card-pad"><h3>Storage available</h3>{% set used = current_user.used_storage() %}<div class="detail-list mt-2"><div><dt>Used</dt><dd>{{ used|filesize }}</dd></div><div><dt>Remaining</dt><dd class="text-success">{{ current_user.remaining_storage()|filesize }}</dd></div><div><dt>Quota</dt><dd>{{ current_user.storage_quota_bytes|filesize }}</dd></div></div><div class="progress-track mt-3"><span style="width:{{ [100, (used / current_user.storage_quota_bytes * 100)|round(1)]|min }}%"></span></div></section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}" defer></script>{% endblock %}
